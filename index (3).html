@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Sairam Hub">
+  <title>Sairam Hub</title>
+
+  <link rel="manifest" id="pwa-manifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=64">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #05070e;
+      --surface-search: rgba(255, 255, 255, 0.08);
+      --surface-search-focus: rgba(255, 255, 255, 0.14);
+      --surface-border: rgba(255, 255, 255, 0.12);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.48);
+      --text-label: #f3f4f6;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #6366f1;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(2rem + var(--safe-bottom));
+      position: relative;
+    }
+
+    /* Rich Layered Wallpaper Background */
+    .wallpaper-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 82% 78%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
+        linear-gradient(160deg, #060913 0%, #090d1c 48%, #04060c 100%);
+    }
+
+    /* Subtle Tech Dot-Matrix Overlay */
+    .wallpaper-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 85%);
+    }
+
+    /* Ambient Floating Glow Orbs */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.55;
+      animation: driftOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.45), transparent 70%);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -90px;
+      right: -70px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.4), transparent 70%);
+      animation-delay: -7s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      top: 42%;
+      left: 55%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25), transparent 70%);
+      animation-delay: -12s;
+    }
+
+    @keyframes driftOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.12); }
+    }
+
+    /* Frosted Glass App Drawer Container */
+    .drawer-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem 0 1.25rem;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding-top: max(1.5rem, var(--safe-top));
+      }
+      .drawer-shell {
+        max-width: 680px;
+        background: rgba(12, 17, 30, 0.48);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 32px;
+        padding: 1.35rem 1.65rem 1.5rem 1.65rem;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* Top Tabs Header: Apps | Categories + Sort/Install Icons */
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.25rem 1.1rem 0.25rem;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      align-items: baseline;
+      gap: 1.15rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .drawer-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0;
+      letter-spacing: -0.02em;
+      transition: color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-shadow: 0 2px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-action-btn:hover,
+    .icon-action-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Glass Search Pill */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      background-color: var(--surface-search);
+      border: 1px solid var(--surface-border);
+      border-radius: 23px;
+      padding: 0 2.6rem 0 2.75rem;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: text;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .search-input:focus {
+      background-color: var(--surface-search-focus);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Optional Category Filter Sub-bar (shown when "Categories" tab is active) */
+    .category-pills {
+      display: none;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      scrollbar-width: none;
+    }
+
+    .category-pills.visible {
+      display: flex;
+    }
+
+    .category-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.72);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .cat-pill.active {
+      background: #ffffff;
+      color: #05070e;
+      border-color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+    }
+
+    /* App Drawer 4-Column Grid */
+    .drawer-body {
+      position: relative;
+      display: flex;
+      flex: 1;
+    }
+
+    .app-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 0.65rem;
+      row-gap: 1.4rem;
+      align-content: start;
+      padding-right: 1.15rem;
+    }
+
+    @media (min-width: 600px) {
+      .app-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        row-gap: 1.65rem;
+      }
+    }
+
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-label);
+      gap: 0.5rem;
+      transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+      position: relative;
+    }
+
+    .app-item:active {
+      transform: scale(0.91);
+    }
+
+    .app-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .app-item:hover .app-icon-circle {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(56, 189, 248, 0.32),
+        0 0 0 1.5px rgba(255, 255, 255, 0.35);
+    }
+
+    .app-icon-circle img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .app-icon-circle svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    /* Custom Branded Circle Themes matching Android Adaptive Icons */
+    .theme-navy { background: #0c2340; color: #ffffff; }
+    .theme-orange { background: #ff5500; color: #ffffff; }
+    .theme-blue { background: #1a73e8; color: #ffffff; }
+    .theme-indigo { background: #283593; color: #ffffff; }
+    .theme-teal { background: #00796b; color: #ffffff; }
+    .theme-emerald { background: #00a86b; color: #ffffff; }
+    .theme-purple { background: #5e35b1; color: #ffffff; }
+    .theme-dark { background: #181a20; color: #ffffff; }
+    .theme-amber { background: #f59e0b; color: #ffffff; }
+    .theme-red { background: #d93025; color: #ffffff; }
+    .theme-cyan { background: #0288d1; color: #ffffff; }
+    .theme-white { background: #ffffff; color: #111111; }
+
+    /* Optional Notification Badge */
+    .app-badge {
+      position: absolute;
+      top: -2px;
+      right: calc(50% - 33px);
+      background: #e53935;
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.25;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .app-name {
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--text-label);
+      text-align: center;
+      width: 100%;
+      max-width: 78px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Right Edge Glass A-Z Index Scrubber */
+    .az-index {
+      position: fixed;
+      right: max(6px, env(safe-area-inset-right, 6px));
+      top: 52%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      z-index: 20;
+      padding: 6px 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+    }
+
+    .az-letter {
+      font-size: 0.61rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.5);
+      width: 16px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .az-letter:hover,
+    .az-letter.active {
+      background: rgba(56, 189, 248, 0.85);
+      color: #05070e;
+      font-weight: 700;
+    }
+
+    /* Letter Bubble Toast when tapping A-Z */
+    .az-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+      font-size: 1.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+    }
+
+    .az-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 0.9rem;
+    }
+
+    /* Minimal Footer Credit */
+    .drawer-footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    .drawer-footer a {
+      color: rgba(56, 189, 248, 0.85);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .drawer-footer a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glass Wallpaper Background -->
+  <div class="wallpaper-bg" aria-hidden="true">
+    <div class="wallpaper-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="drawer-shell">
+    <!-- Top Android Drawer Bar -->
+    <header class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="tab-btn active" id="tabApps" onclick="switchTab('apps')">Apps</button>
+        <button class="tab-btn" id="tabCategories" onclick="switchTab('categories')">Categories</button>
+      </div>
+      <div class="header-actions">
+        <button class="icon-action-btn" id="sortBtn" title="Toggle A-Z / Default Sort" onclick="toggleSort()">
+          <!-- Android Sort Lines Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="15" y2="6"></line>
+            <line x1="3" y1="12" x2="12" y2="12"></line>
+            <line x1="3" y1="18" x2="9" y2="18"></line>
+            <polyline points="16 15 19 18 22 15"></polyline>
+            <line x1="19" y1="6" x2="19" y2="18"></line>
+          </svg>
+        </button>
+        <button class="icon-action-btn" id="installAppBtn" title="Add to Home Screen" onclick="installPWA()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search portals & apps" autocomplete="off" oninput="handleSearch()">
+      <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+    </div>
+
+    <!-- Category Pills (Revealed when Categories tab is tapped) -->
+    <div class="category-pills" id="categoryPills">
+      <button class="cat-pill active" onclick="selectCategory('ALL', this)">All</button>
+      <button class="cat-pill" onclick="selectCategory('Academics', this)">Academics</button>
+      <button class="cat-pill" onclick="selectCategory('Skill & Coding', this)">Coding</button>
+      <button class="cat-pill" onclick="selectCategory('Learning', this)">Learning</button>
+      <button class="cat-pill" onclick="selectCategory('Government', this)">Govt</button>
+      <button class="cat-pill" onclick="selectCategory('Entrepreneurship', this)">Startups</button>
+      <button class="cat-pill" onclick="selectCategory('Professional', this)">Career</button>
+      <button class="cat-pill" onclick="selectCategory('Fitness', this)">Fitness</button>
+    </div>
+
+    <!-- App Drawer Grid -->
+    <div class="drawer-body">
+      <div class="app-grid" id="appGrid"></div>
+    </div>
+
+    <footer class="drawer-footer">
+      Developed by <a href="https://balaji.onslate.in" target="_blank" rel="noopener noreferrer">BALAJI P</a> | Cybersecurity
+    </footer>
+  </div>
+
+  <!-- Right Side Alphabet Scrubber -->
+  <nav class="az-index" id="azIndex" aria-label="Alphabetical Index"></nav>
+
+  <!-- Center Letter Toast -->
+  <div class="az-toast" id="azToast">A</div>
+
+  <script>
+    /* Portal & App Data */
+    const portals = [
+      {
+        name: "Coursera",
+        keywords: "Coursera online learning degrees certificates",
+        url: "https://www.coursera.org",
+        category: "Learning",
+        theme: "theme-blue",
+        icon: "https://www.google.com/s2/favicons?domain=coursera.org&sz=128"
+      },
+      {
+        name: "DigiLocker",
+        keywords: "DigiLocker Government Digital Documents certificates",
+        url: "https://accounts.digitallocker.gov.in/signin/oauth_partner/%2Foauth2%2F1%2Fauthorize",
+        category: "Government",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=digitallocker.gov.in&sz=128"
+      },
+      {
+        name: "Edumate",
+        keywords: "EDUMATE Sri Sairam Engineering College SEC attendance marks",
+        url: "https://student.sairam.edu.in",
+        category: "Academics",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "Fit India",
+        keywords: "Fit India Movement health fitness",
+        url: "https://fitindia.gov.in",
+        category: "Fitness",
+        theme: "theme-white",
+        icon: "data:image/png;base64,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"
+      },
+      {
+        name: "Classroom",
+        keywords: "Google Classroom Learning Academics assignments",
+        url: "https://classroom.google.com",
+        category: "Academics",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=classroom.google.com&sz=128"
+      },
+      {
+        name: "LeetCode",
+        keywords: "LeetCode Login Register Coding Practice Data Structures Algorithms DSA",
+        url: "https://leetcode.com/accounts/login/",
+        category: "Skill & Coding",
+        theme: "theme-dark",
+        icon: "https://upload.wikimedia.org/wikipedia/commons/1/19/LeetCode_logo_black.png",
+        fallbackSvg: `<svg viewBox="0 0 64 64" width="34" height="34" fill="none"><path d="M40.5 14.5L22.5 32.5L40.5 50.5" stroke="#FFA116" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 32.5H49" stroke="#B3B3B3" stroke-width="5.5" stroke-linecap="round"/><path d="M35.5 19.5L44 11" stroke="#E5E5E5" stroke-width="5.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: "LinkedIn",
+        keywords: "LinkedIn India jobs network profile",
+        url: "https://in.linkedin.com",
+        category: "Professional",
+        theme: "theme-blue",
+        icon: "https://www.google.com/s2/favicons?domain=linkedin.com&sz=128"
+      },
+      {
+        name: "MYBharat",
+        keywords: "Home MYBharat youth portal my bharath volunteering",
+        url: "https://mybharat.gov.in",
+        category: "Government",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=mybharat.gov.in&sz=128"
+      },
+      {
+        name: "MyGov.in",
+        keywords: "MyGov.in Citizen Engagement Governance my government hackathons",
+        url: "https://www.mygov.in",
+        category: "Government",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=mygov.in&sz=128"
+      },
+      {
+        name: "SAIL Student",
+        keywords: "AI Powered Learning Sairam SAIL Student Portal Login Edwisely",
+        url: "https://sailstudent.edwisely.com",
+        category: "Academics",
+        theme: "theme-orange",
+        customSvg: `<svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" fill="#ff5500"/><text x="32" y="39" font-family="Roboto,sans-serif" font-weight="900" font-size="28" fill="#ffffff" text-anchor="middle">AI</text><text x="32" y="54" font-family="Roboto,sans-serif" font-weight="700" font-size="8.5" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">STUDENT</text></svg>`
+      },
+      {
+        name: "SAIL Legacy",
+        keywords: "AI Powered Learning Sairam SAIL Student Portal old version",
+        url: "https://sailstudent.sairam.edu.in/home",
+        category: "Academics",
+        theme: "theme-amber",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "SAIL Mentor",
+        keywords: "SAIL Mentor Sairam AI Powered Learning Faculty Login",
+        url: "https://sailmentor.sairam.edu.in/",
+        category: "Academics",
+        theme: "theme-purple",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "Sairam Hub",
+        keywords: "Sri Sairam Engineering College SEC Main Site Official",
+        url: "https://sairam.edu.in",
+        category: "Academics",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "Sairam PGPA",
+        keywords: "Sairam PGPA Portal Grievance Parent Student Academics SEC",
+        url: "https://pgpa.sairam.edu.in/",
+        category: "Academics",
+        theme: "theme-indigo",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "Sairam Project",
+        keywords: "Sairam project Login submissions reviews",
+        url: "https://project.sairamtap.edu.in/",
+        category: "Academics",
+        theme: "theme-teal",
+        icon: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128"
+      },
+      {
+        name: "SEGD Portal",
+        keywords: "SEGD Portal Sairam e-Governance Division SEC",
+        url: "https://segd.sairam.edu.in/",
+        category: "Academics",
+        theme: "theme-navy",
+        customSvg: `<svg viewBox="0 0 64 64" width="46" height="46"><rect width="64" height="64" fill="#072540"/><text x="32" y="29" font-family="Roboto,sans-serif" font-weight="800" font-size="15" text-anchor="middle"><tspan fill="#38bdf8">Se</tspan><tspan fill="#facc15">GD</tspan></text><line x1="10" y1="33" x2="54" y2="33" stroke="#38bdf8" stroke-width="0.8" opacity="0.6"/><text x="32" y="42" font-family="Roboto,sans-serif" font-weight="600" font-size="6.2" fill="#ffffff" text-anchor="middle">Sairam</text><text x="32" y="49" font-family="Roboto,sans-serif" font-weight="500" font-size="5.3" fill="#cbd5e1" text-anchor="middle">e-Governance</text><text x="32" y="55" font-family="Roboto,sans-serif" font-weight="500" font-size="5.3" fill="#cbd5e1" text-anchor="middle">Division</text></svg>`
+      },
+      {
+        name: "SIDH India",
+        keywords: "Skill India Digital Hub SIDH Upskilling reskilling career growth NSDC",
+        url: "https://www.skillindiadigital.gov.in",
+        category: "Government",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=skillindiadigital.gov.in&sz=128"
+      },
+      {
+        name: "SkillRack",
+        keywords: "skillrack.com programming coding challenges",
+        url: "https://www.skillrack.com",
+        category: "Skill & Coding",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=skillrack.com&sz=128"
+      },
+      {
+        name: "SR Tracker",
+        keywords: "SkillRack Tracker profile stats rank solves",
+        url: "https://skillrack.gururaja.in/",
+        category: "Skill & Coding",
+        theme: "theme-emerald",
+        icon: "https://www.google.com/s2/favicons?domain=skillrack.com&sz=128"
+      },
+      {
+        name: "Swayam",
+        keywords: "Swayam Central NPTEL Courses certifications",
+        url: "https://swayam.gov.in",
+        category: "Learning",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=swayam.gov.in&sz=128"
+      },
+      {
+        name: "Wadhwani",
+        keywords: "NEN Wadhwani Foundation Entrepreneurship Network startups",
+        url: "https://web.nen.wfglobal.org/",
+        category: "Entrepreneurship",
+        theme: "theme-white",
+        icon: "https://www.google.com/s2/favicons?domain=wadhwanifoundation.org&sz=128",
+        fallbackSvg: `<svg viewBox="0 0 64 64" width="36" height="36"><path d="M12 20L21 46L32 26L43 46L52 20" stroke="#F37021" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+      }
+    ];
+
+    let activeCategory = 'ALL';
+    let sortAscending = true;
+    let activeLetter = null;
+
+    function triggerHaptic() {
+      if ('vibrate' in navigator) navigator.vibrate(10);
+    }
+
+    function handleIconError(img, appName) {
+      const found = portals.find(p => p.name === appName);
+      if (found && found.fallbackSvg) {
+        img.outerHTML = found.fallbackSvg;
+      }
+    }
+
+    function renderApps() {
+      const grid = document.getElementById('appGrid');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      let filtered = portals.filter(item => {
+        const matchesCat = activeCategory === 'ALL' || item.category === activeCategory;
+        const matchesQuery = !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.keywords.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        const matchesLetter = !activeLetter ||
+          (activeLetter === '#' ? /^[^a-zA-Z]/.test(item.name) : item.name.toUpperCase().startsWith(activeLetter));
+        return matchesCat && matchesQuery && matchesLetter;
+      });
+
+      filtered.sort((a, b) => {
+        return sortAscending
+          ? a.name.localeCompare(b.name)
+          : b.name.localeCompare(a.name);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="display:block;">No matching apps or portals found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((app, idx) => {
+        const visual = app.customSvg
+          ? app.customSvg
+          : `<img src="${app.icon}" alt="${app.name}" loading="lazy" onerror="handleIconError(this, '${app.name}')">`;
+
+        const badge = app.badge ? `<span class="app-badge">${app.badge}</span>` : '';
+
+        return `
+          <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="app-item" onclick="triggerHaptic()">
+            ${badge}
+            <div class="app-icon-circle ${app.theme}">
+              ${visual}
+            </div>
+            <span class="app-name">${app.name}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    /* Tabs: Apps vs Categories */
+    function switchTab(tab) {
+      triggerHaptic();
+      const tabApps = document.getElementById('tabApps');
+      const tabCategories = document.getElementById('tabCategories');
+      const pills = document.getElementById('categoryPills');
+
+      if (tab === 'apps') {
+        tabApps.classList.add('active');
+        tabCategories.classList.remove('active');
+        pills.classList.remove('visible');
+        activeCategory = 'ALL';
+        document.querySelectorAll('.cat-pill').forEach((p, idx) => {
+          p.classList.toggle('active', idx === 0);
+        });
+      } else {
+        tabCategories.classList.add('active');
+        tabApps.classList.remove('active');
+        pills.classList.add('visible');
+      }
+      activeLetter = null;
+      clearAzHighlight();
+      renderApps();
+    }
+
+    function selectCategory(cat, el) {
+      triggerHaptic();
+      activeCategory = cat;
+      activeLetter = null;
+      clearAzHighlight();
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderApps();
+    }
+
+    function toggleSort() {
+      triggerHaptic();
+      sortAscending = !sortAscending;
+      renderApps();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('clearSearchBtn').style.display = val ? 'flex' : 'none';
+      activeLetter = null;
+      clearAzHighlight();
+      renderApps();
+    }
+
+    function clearSearch() {
+      triggerHaptic();
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      activeLetter = null;
+      clearAzHighlight();
+      renderApps();
+      input.focus();
+    }
+
+    /* A-Z Right Scrubber Setup */
+    const letters = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+    const azContainer = document.getElementById('azIndex');
+    const azToast = document.getElementById('azToast');
+    let toastTimer;
+
+    function buildAzIndex() {
+      azContainer.innerHTML = letters.map(l =>
+        `<span class="az-letter" data-letter="${l}" onclick="filterByLetter('${l}', this)">${l}</span>`
+      ).join('');
+    }
+
+    function clearAzHighlight() {
+      document.querySelectorAll('.az-letter').forEach(el => el.classList.remove('active'));
+    }
+
+    function filterByLetter(letter, el) {
+      triggerHaptic();
+      if (activeLetter === letter) {
+        activeLetter = null;
+        clearAzHighlight();
+      } else {
+        activeLetter = letter;
+        clearAzHighlight();
+        el.classList.add('active');
+      }
+
+      azToast.textContent = letter;
+      azToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => azToast.classList.remove('show'), 650);
+
+      renderApps();
+    }
+
+    /* PWA Manifest & Install Logic */
+    const manifestData = {
+      name: "Sairam Student Hub",
+      short_name: "Sairam Hub",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#000000",
+      theme_color: "#000000",
+      icons: [
+        {
+          src: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128",
+          sizes: "128x128",
+          type: "image/png"
+        }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function installPWA() {
+      triggerHaptic();
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      } else {
+        alert("To install as an app:\n• Android Chrome: Tap the 3 dots → 'Add to Home screen'\n• iOS Safari: Tap Share → 'Add to Home Screen'");
+      }
+    }
+
+    /* Initialize */
+    buildAzIndex();
+    renderApps();
+  </script>
+</body>
+</html>
