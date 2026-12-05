@@ -543,9 +543,137 @@
     .drawer-footer a:hover {
       color: #ffffff;
     }
+
+    /* Custom Stylish Cursor (Desktop Mouse + Mobile Touch) */
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, input, .az-letter {
+        cursor: none !important;
+      }
+    }
+
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      background: #38bdf8;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0);
+      box-shadow: 0 0 12px #38bdf8, 0 0 24px rgba(56, 189, 248, 0.85);
+      transition: width 0.15s ease, height 0.15s ease, background 0.15s ease, opacity 0.25s ease;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 38px;
+      height: 38px;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0);
+      transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.2s ease,
+                  background 0.2s ease,
+                  opacity 0.28s ease;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, rgba(99, 102, 241, 0.06) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0);
+      transition: opacity 0.3s ease;
+    }
+
+    .cursor-visible .cursor-dot,
+    .cursor-visible .cursor-ring,
+    .cursor-visible .cursor-glow {
+      opacity: 1;
+    }
+
+    /* Interactive Hover & Touch States */
+    body.cursor-hover .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+    }
+
+    body.cursor-hover .cursor-ring {
+      width: 54px;
+      height: 54px;
+      border-color: rgba(255, 255, 255, 0.8);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 70%);
+    }
+
+    body.cursor-text .cursor-dot {
+      width: 2px;
+      height: 20px;
+      border-radius: 2px;
+      background: #38bdf8;
+    }
+
+    body.cursor-text .cursor-ring {
+      width: 28px;
+      height: 28px;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    body.cursor-down .cursor-ring {
+      width: 26px;
+      height: 26px;
+      border-color: #ffffff;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 70%);
+    }
+
+    /* Mobile Touch Tap Ripple Ring */
+    .touch-ripple {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.3), transparent 70%);
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: touchRippleAnim 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes touchRippleAnim {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3.1);
+      }
+    }
   </style>
 </head>
 <body>
+
+  <!-- Custom Stylish Cursor Elements -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
   <!-- Ambient Glass Wallpaper Background -->
   <div class="wallpaper-bg" aria-hidden="true">
@@ -573,7 +701,7 @@
             <line x1="19" y1="6" x2="19" y2="18"></line>
           </svg>
         </button>
-        <button class="icon-action-btn" id="installAppBtn" title="Add to Home Screen" onclick="installPWA()">
+        <button class="icon-action-btn" id="installAppBtn" title="Install App on Laptop or Mobile" onclick="installPWA()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
@@ -953,41 +1081,222 @@
       renderApps();
     }
 
-    /* PWA Manifest & Install Logic */
-    const manifestData = {
-      name: "Sairam Student Hub",
-      short_name: "Sairam Hub",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#000000",
-      theme_color: "#000000",
-      icons: [
-        {
-          src: "https://www.google.com/s2/favicons?domain=sairam.edu.in&sz=128",
-          sizes: "128x128",
-          type: "image/png"
-        }
-      ]
-    };
+    /* PWA Manifest, Service Worker & Laptop/Mobile Install Logic */
+    (function setupPWA() {
+      // Generate crisp 192x192 and 512x512 PNG icons via Canvas so Chrome/Edge Desktop & Android trigger native App Install
+      function makeAppIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
 
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#0c2340');
+        grad.addColorStop(0.55, '#1d4ed8');
+        grad.addColorStop(1, '#0ea5e9');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, size * 0.22);
+        ctx.fill();
 
-    let deferredPrompt;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = Math.max(2, size * 0.02);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.42)}px -apple-system, BlinkMacSystemFont, Roboto, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SH', size / 2, size * 0.52);
+        return c.toDataURL('image/png');
+      }
+
+      const icon192 = makeAppIcon(192);
+      const icon512 = makeAppIcon(512);
+
+      const manifestData = {
+        id: "./sairam-hub",
+        name: "Sairam Student Hub",
+        short_name: "Sairam Hub",
+        description: "All-in-one academic, coding, and government portal launcher for Sairam students.",
+        start_url: window.location.href.split('#')[0],
+        scope: "./",
+        display: "standalone",
+        background_color: "#05070e",
+        theme_color: "#05070e",
+        icons: [
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+      // Register lightweight inline Service Worker when served over HTTPS/localhost so Desktop Chrome & Edge enable 1-click Install
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.style.borderColor = 'rgba(56, 189, 248, 0.65)';
     });
+
+    function downloadOfflineCopy() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Sairam-Hub.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
 
     function installPWA() {
       triggerHaptic();
       if (deferredPrompt) {
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+        return;
+      }
+
+      const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/i.test(navigator.userAgent);
+      const isWin = /Win32|Win64|Windows|WinCE/i.test(navigator.userAgent);
+      const isLinux = /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+      const isDesktop = isMac || isWin || isLinux;
+
+      if (isDesktop) {
+        const msg =
+          "Install Sairam Hub on Laptop / Desktop:\n\n" +
+          "• Chrome / Edge / Brave: Click the Install icon (⊕) in the right side of the address bar, or open Menu (⋮) → 'Install Sairam Hub' / 'Apps → Install this site as an app'.\n" +
+          "• Mac Safari: Click File → 'Add to Dock'.\n\n" +
+          "Click OK to also download a standalone offline file (Sairam-Hub.html) to your laptop, or Cancel to close.";
+        if (confirm(msg)) {
+          downloadOfflineCopy();
+        }
       } else {
-        alert("To install as an app:\n• Android Chrome: Tap the 3 dots → 'Add to Home screen'\n• iOS Safari: Tap Share → 'Add to Home Screen'");
+        alert(
+          "Install Sairam Hub on Mobile:\n\n" +
+          "• Android Chrome: Tap Menu (⋮) → 'Install app' or 'Add to Home screen'\n" +
+          "• iPhone / iPad Safari: Tap Share → 'Add to Home Screen'"
+        );
       }
     }
+
+    /* Custom Stylish Cursor Logic (Desktop Mouse + Mobile Touch) */
+    (function initCustomCursor() {
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      const glow = document.getElementById('cursorGlow');
+
+      let mouseX = -100, mouseY = -100;
+      let ringX = -100, ringY = -100;
+      let started = false;
+      let touchFadeTimer = null;
+
+      function updatePosition(x, y) {
+        mouseX = x;
+        mouseY = y;
+        if (!started) {
+          ringX = mouseX;
+          ringY = mouseY;
+          started = true;
+        }
+        document.body.classList.add('cursor-visible');
+        dot.style.left = mouseX + 'px';
+        dot.style.top = mouseY + 'px';
+        glow.style.left = mouseX + 'px';
+        glow.style.top = mouseY + 'px';
+      }
+
+      function updateHoverTarget(target) {
+        if (!target || !target.closest) return;
+        if (target.closest('input, textarea')) {
+          document.body.classList.add('cursor-text');
+          document.body.classList.remove('cursor-hover');
+        } else if (target.closest('a, button, .az-letter, .app-item')) {
+          document.body.classList.add('cursor-hover');
+          document.body.classList.remove('cursor-text');
+        } else {
+          document.body.classList.remove('cursor-hover', 'cursor-text');
+        }
+      }
+
+      function spawnTouchRipple(x, y) {
+        const ripple = document.createElement('div');
+        ripple.className = 'touch-ripple';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        document.body.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+
+      /* Desktop Mouse Support */
+      window.addEventListener('mousemove', (e) => {
+        updatePosition(e.clientX, e.clientY);
+      }, { passive: true });
+
+      document.addEventListener('mouseover', (e) => {
+        updateHoverTarget(e.target);
+      }, { passive: true });
+
+      window.addEventListener('mousedown', () => document.body.classList.add('cursor-down'), { passive: true });
+      window.addEventListener('mouseup', () => document.body.classList.remove('cursor-down'), { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        document.body.classList.remove('cursor-visible');
+      });
+
+      /* Mobile Touch Support */
+      window.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        clearTimeout(touchFadeTimer);
+        updatePosition(t.clientX, t.clientY);
+        updateHoverTarget(document.elementFromPoint(t.clientX, t.clientY));
+        document.body.classList.add('cursor-down');
+        spawnTouchRipple(t.clientX, t.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        clearTimeout(touchFadeTimer);
+        updatePosition(t.clientX, t.clientY);
+        updateHoverTarget(document.elementFromPoint(t.clientX, t.clientY));
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        document.body.classList.remove('cursor-down');
+        clearTimeout(touchFadeTimer);
+        touchFadeTimer = setTimeout(() => {
+          document.body.classList.remove('cursor-visible', 'cursor-hover', 'cursor-text');
+        }, 900);
+      }, { passive: true });
+
+      function animateRing() {
+        ringX += (mouseX - ringX) * 0.24;
+        ringY += (mouseY - ringY) * 0.24;
+        ring.style.left = ringX + 'px';
+        ring.style.top = ringY + 'px';
+        requestAnimationFrame(animateRing);
+      }
+      requestAnimationFrame(animateRing);
+    })();
 
     /* Initialize */
     buildAzIndex();
